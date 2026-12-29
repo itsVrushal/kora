@@ -764,7 +764,7 @@ select:focus-visible {
   flex-direction: column;
   gap: var(--space-sm);
   user-select: none;
-  touch-action: none;
+  touch-action: pan-y;
 }
 
 /* Quiet blank cotton card backing so live re-ranking never flashes a mismatched preview photo */
@@ -1537,9 +1537,9 @@ select:focus-visible {
 }
 
 /* Responsive */
-@media (max-width: 68rem) {
+@media (max-width: 60rem) {
   :root {
-    --gutter: 32px;
+    --gutter: 24px;
   }
 
   .hero-stage__grid {
@@ -1573,9 +1573,13 @@ select:focus-visible {
   }
 }
 
-@media (max-width: 44rem) {
+@media (max-width: 40rem) {
   :root {
-    --gutter: 20px;
+    --gutter: max(16px, env(safe-area-inset-left));
+  }
+
+  .site-header__inner {
+    min-height: 56px;
   }
 
   .nav-account__name,
@@ -1610,16 +1614,104 @@ select:focus-visible {
     padding: var(--space-lg);
   }
 
+  /* Mobile Discover: keep card, bottom Pass/Save row, AND Visit/Notes cleanly inside one screen */
+  .discover {
+    padding-block: var(--space-xs) var(--space-xl);
+  }
+
   .discover-toolbar {
     flex-direction: column;
     align-items: stretch;
-    gap: var(--space-2xs);
+    gap: var(--space-3xs);
+    padding-bottom: var(--space-2xs);
+  }
+
+  .filter-tab {
+    padding-block: var(--space-2xs);
   }
 
   .toolbar-meta {
     justify-content: space-between;
-    padding-top: var(--space-2xs);
+    padding-top: var(--space-3xs);
     border-top: var(--rule-hair) solid var(--color-rule);
+  }
+
+  .filter-toggle {
+    min-height: 36px;
+  }
+
+  .live-feedback {
+    margin: var(--space-2xs) 0 var(--space-xs);
+    font-size: var(--text-xs);
+  }
+
+  .live-feedback-spacer {
+    height: var(--space-xs);
+  }
+
+  .deck-column {
+    gap: var(--space-sm);
+  }
+
+  .swipe-card {
+    padding: var(--space-xs);
+    gap: var(--space-xs);
+  }
+
+  .swipe-card__media {
+    aspect-ratio: 4 / 3.9;
+    max-height: 44dvh;
+  }
+
+  .swipe-card__title {
+    font-size: var(--text-lg);
+    line-height: 1.2;
+  }
+
+  .swipe-card__reasons {
+    font-size: var(--text-xs);
+    line-height: 1.35;
+  }
+
+  .deck-controls {
+    gap: var(--space-xs);
+  }
+
+  .ctrl-btn {
+    min-height: 48px;
+    padding-inline: var(--space-md);
+  }
+
+  .ctrl-btn--small {
+    min-width: 48px;
+    min-height: 48px;
+  }
+
+  .keyboard-hint {
+    display: none;
+  }
+
+  .mobile-card-actions {
+    gap: var(--space-md);
+    padding-top: var(--space-3xs);
+  }
+
+  .mobile-card-actions .btn-link,
+  .mobile-card-actions .btn-quiet {
+    font-size: var(--text-sm);
+    white-space: nowrap;
+  }
+}
+
+@media (pointer: coarse) {
+  .btn,
+  .ctrl-btn,
+  .ctrl-btn--small {
+    min-height: 48px;
+  }
+
+  .keyboard-hint {
+    display: none;
   }
 }
 

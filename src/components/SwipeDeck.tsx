@@ -60,6 +60,7 @@ export function SwipeDeck({
   const [showBudgetBar, setShowBudgetBar] = useState(false);
 
   const startRef = useRef<{ x: number; y: number; t: number } | null>(null);
+  const axisRef = useRef<'x' | 'y' | null>(null);
   const timeoutRef = useRef<number | null>(null);
   const dragRef = useRef(drag);
   dragRef.current = drag;
@@ -169,47 +170,66 @@ export function SwipeDeck({
     if (!top) return;
     // Let clicks on internal links/buttons behave natively
     if ((e.target as HTMLElement).closest('button, a')) return;
-    e.currentTarget.setPointerCapture(e.pointerId);
     startRef.current = { x: e.clientX, y: e.clientY, t: performance.now() };
-    setDrag({ x: 0, y: 0, active: true });
+    axisRef.current = null;
+    // Do NOT capture pointer yet — allow native vertical scroll until horizontal intent is confirmed
+    setDrag({ x: 0, y: 0, active: false });
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!startRef.current || !drag.active) return;
+    if (!startRef.current) return;
     const dx = e.clientX - startRef.current.x;
     const dy = e.clientY - startRef.current.y;
-    setDrag({ x: dx, y: dy * 0.42, active: true });
+
+    // Lock gesture axis after 8px of movement so vertical swipes ALWAYS scroll the page naturally
+    if (!axisRef.current) {
+      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+      if (Math.abs(dy) >= Math.abs(dx)) {
+        // Vertical gesture — yield completely to browser scroll
+        startRef.current = null;
+        axisRef.current = 'y';
+        setDrag({ x: 0, y: 0, active: false });
+        return;
+      }
+      axisRef.current = 'x';
+      try {
+        e.currentTarget.setPointerCapture(e.pointerId);
+      } catch {
+        // Ignore if browser already revoked pointer capture
+      }
+    }
+
+    if (axisRef.current !== 'x') return;
+    setDrag({ x: dx, y: dy * 0.14, active: true });
   };
 
   const handlePointerUp = () => {
-    if (!drag.active) return;
-    const dx = drag.x;
-    const dy = drag.y;
+    const lockedAxis = axisRef.current;
+    axisRef.current = null;
+    if (lockedAxis !== 'x' || !dragRef.current.active) {
+      startRef.current = null;
+      return;
+    }
+
+    const dx = dragRef.current.x;
     const dt = startRef.current ? Math.max(16, performance.now() - startRef.current.t) : 500;
     const vx = dx / dt;
-    const vy = dy / dt;
     startRef.current = null;
 
     const flickRight = dx > FLICK_MIN_DISTANCE && vx > FLICK_VELOCITY_THRESHOLD;
     const flickLeft = dx < -FLICK_MIN_DISTANCE && vx < -FLICK_VELOCITY_THRESHOLD;
-    const flickUp = dy < -FLICK_MIN_DISTANCE && vy < -FLICK_VELOCITY_THRESHOLD && Math.abs(dx) < 85;
 
     if (dx > SWIPE_THRESHOLD || flickRight) {
       triggerSwipe('like');
     } else if (dx < -SWIPE_THRESHOLD || flickLeft) {
       triggerSwipe('pass');
-    } else if ((dy < -95 && Math.abs(dx) < 85) || flickUp) {
-      triggerSwipe('superlike');
     } else {
       setDrag({ x: 0, y: 0, active: false });
     }
   };
 
-  // Normalized 0..1 drag progress used to promote the next card smoothly
-  const dragProgress = Math.min(
-    1,
-    Math.max(Math.abs(drag.x) / 150, Math.abs(Math.min(0, drag.y)) / 150),
-  );
+  // Normalized 0..1 drag progress used to promote the backing card smoothly
+  const dragProgress = Math.min(1, Math.abs(drag.x) / 150);
 
   const nextScale = 0.968 + dragProgress * 0.032;
   const nextOffsetY = 12 * (1 - dragProgress);
@@ -217,7 +237,7 @@ export function SwipeDeck({
 
   const likeOpacity = Math.min(1, Math.max(0, (drag.x - 16) / 80));
   const passOpacity = Math.min(1, Math.max(0, (-drag.x - 16) / 80));
-  const superOpacity = Math.min(1, Math.max(0, (-drag.y - 16) / 80));
+  const superOpacity = 0;
 
   const cardTransform = `translate3d(${drag.x}px, ${drag.y}px, 0) rotate(${drag.x * 0.024}deg)`;
   const activeOpacity = Math.max(0.78, 1 - dragProgress * 0.14);
