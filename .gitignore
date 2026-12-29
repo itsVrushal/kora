@@ -8,4 +8,6 @@ server/data/*.db-wal
 server/data/*.db-shm
 .playwright-mcp/
 .playwright-cli/
+.hallmark/
+QA_FEEDBACK.md
 .DS_Store
