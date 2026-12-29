@@ -1,0 +1,29 @@
+{
+  "name": "kora-fashion-recommender",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "server": "node server/index.mjs",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "ingest": "node scripts/ingest-catalog.mjs",
+    "db:seed": "node scripts/seed-postgres.mjs",
+    "test": "node --experimental-strip-types --test src/engine/__tests__/recommender.test.ts",
+    "test:api": "node --test server/__tests__/api.test.mjs server/__tests__/postgres-adapter.test.mjs"
+  },
+  "dependencies": {
+    "lucide-react": "^0.468.0",
+    "pg": "^8.23.1",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.5",
+    "@vitejs/plugin-react": "^4.3.4",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.3"
+  }
+}
